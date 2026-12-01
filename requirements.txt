@@ -1,0 +1,6 @@
+numpy
+pandas
+scipy
+matplotlib
+# for the scripts that call MAGEMin (run_*.py, check_*.py, activities.py); MAGEMin_C itself is installed in Julia
+juliacall

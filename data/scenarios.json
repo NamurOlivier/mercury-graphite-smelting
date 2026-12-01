@@ -1,0 +1,87 @@
+{
+  "_frozen": "2026-10-26",
+  "_note": "Model inputs. Values here are independent of the MESSENGER O/Si, surface C and Na data kept in test_data.json.",
+
+  "fO2_cases": {
+    "IW-6.0": {"dIW": -6.0, "source": "Namur et al. 2026 (graphite crust), lower bound of preferred range"},
+    "IW-6.5": {"dIW": -6.5, "source": "Namur et al. 2026, upper bound of preferred range"},
+    "IW-5.4": {"dIW": -5.4, "range": [-5.9, -4.9], "source": "Namur et al. 2016 (surface S)"}
+  },
+
+  "melt_FeO": {
+    "equation": "dIW = 2 log10(gammaFeO * XFeO / aFe)  (Namur et al. 2026, Eq. 11)",
+    "gammaFeO": 1.5, "aFe": 0.65,
+    "result_wt_pct": {"IW-5.4": 0.16, "IW-6.0": 0.08, "IW-6.5": 0.045},
+    "note": "Fe beyond silicate FeO is metal or sulfide; Fe_total_bulk is kept in compositions.csv"
+  },
+
+  "graphite_inventory": {
+    "units": "kg C per m2 of planetary surface",
+    "Namur2026": {
+      "carbon_kg_m2": [1.2e5, 3.6e5],
+      "basis": "4 km layer with 1-3 wt% C (Peplowski et al. 2016) at crustal density 3000 kg/m3",
+      "thickness_m_quoted": [40, 120],
+      "thickness_m_at_graphite_density": [53, 159],
+      "note": "The paper's 40-120 m equals the carbon mass divided by 3000 kg/m3; with graphite density 2260 kg/m3 the same mass is 53-159 m. Models use the carbon mass."
+    },
+    "Xu2024_thin": {
+      "carbon_kg_m2": [3.0e4, 1.2e5],
+      "basis": "surface graphite < 1 wt% (Xu et al. 2024); lower value 0.25 wt% is illustrative",
+      "thickness_m_at_graphite_density": [13, 53]
+    },
+    "model_from_fO2": {
+      "status": "frozen",
+      "basis": "Namur et al. 2026 magma-ocean model (Carbonpartitioning.ipynb, H-bearing case), re-run by graphite_from_fO2.py; no MESSENGER data",
+      "carbon_kg_m2": {"IW-5.4": 4.0e4, "IW-6.0": 1.1e5, "IW-6.5": 2.8e5},
+      "MC_1sigma_kg_m2": {"IW-5.4": 8.3e3, "IW-6.0": 3.4e4, "IW-6.5": 3.6e5},
+      "thickness_m_at_graphite_density": {"IW-5.4": 18, "IW-6.0": 49, "IW-6.5": 122},
+      "H_free_thickness_m": {"IW-5.4": 0.2, "IW-6.0": 0.4, "IW-6.5": 0.7},
+      "note": "Use this case with its own fO2: each fO2 case carries its own graphite inventory. Details: graphite_from_fO2.json"
+    }
+  },
+
+  "carbon": {
+    "bulk_EH_ug_g": [4097, 1436],
+    "magma_ocean_C_ug_g_at_IW-6_to_-6.5": [80, 150],
+    "solubility_5-6GPa": {
+      "equation": "log10 C(ug/g) = a + b*T(K) + c*dIW + d*P(GPa)  (Namur et al. 2026, Eq. 23)",
+      "a": [3.53, 1.34], "b": [-0.0017, 0.001], "c": [-0.182, 0.052], "d": [0.262, 0.051]
+    },
+    "solubility_26GPa": {"equation": "C(ug/g) = 7737 - 996.1*dIW - 221*dIW^2  (Eq. 24)"},
+    "solubility_low_P": {
+      "equation": "log10 C(ug/g) = a + c*dIW, graphite-saturated, reduced branch",
+      "a": [0.374, 0.369], "c": [-0.231, 0.060],
+      "rmse_log": 0.39, "n": 32,
+      "valid": "P 0-0.5 GPa (IHPV + 100 kPa), dIW -8.4 to -3.5, T 1523-1833 K",
+      "values_ug_g": {"IW-5.4": 42, "IW-6.0": 58, "IW-6.5": 75},
+      "note": "T term not resolved (fit gives -0.0010 +/- 0.0009 per K) and omitted. Fit details: c_solubility_fits.json"
+    },
+    "solubility_global": {
+      "equation": "log10 C(ug/g) = a + c*dIW + d*P(GPa)",
+      "a": [0.392, 0.285], "c": [-0.230, 0.046], "d": [0.164, 0.024],
+      "rmse_log": 0.38, "n": 55,
+      "valid": "P 0-6 GPa, dIW -8.7 to -3.5",
+      "note": "Drop from 5 GPa to low pressure = 0.83 log units. Piston-cylinder runs (1.5-6 GPa) sit +0.34 log above this fit, so the P dependence is not strictly linear."
+    }
+  },
+
+  "temperature_grid_K": {"min": 1573, "max": 1823, "step": 50},
+  "pCO_cases_bar": [1e-6, 1e-3, 1e-2, 0.1, 1.0],
+
+  "physical": {
+    "rho_crust_kg_m3": 3000, "rho_graphite_kg_m3": 2260, "g_m_s2": 3.70,
+    "Cp_melt_J_kg_K": 1405, "latent_heat_J_kg": 4.0e5,
+    "source": "Namur et al. 2026, Table 3"
+  },
+
+  "thermodynamics": {
+    "database": "NIST-JANAF (thermo.py)", "IW": "O'Neill 1988",
+    "standard_state": "1 bar; pressure corrections < 0.03 log units up to 1 kbar",
+    "melt_activities": "MAGEMin_C ig, S-free compositions, chemical potentials converted to JANAF standard states (activities.py)"
+  },
+
+  "sulfur_treatment": {
+    "S_free": "S and O=S dropped, renormalised",
+    "S_corrected": "S removed as MgS + CaS with (Mg/Ca)_sulfide / (Mg/Ca)_silicate = 1.97 (McCubbin et al. 2017; Vander Kaaden & McCubbin 2016)"
+  }
+}

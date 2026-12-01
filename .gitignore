@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+.vscode/
+*_test.csv
+open_test*.csv
+pressure_test.csv
+open_SiS_test.csv
+
+# outputs (written by the scripts, not in the repository)
+results/
+logs/
+figures/*.pdf
+figures/*.png
